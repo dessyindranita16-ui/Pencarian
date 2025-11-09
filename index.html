@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Algoritme Pencarian Interaktif</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      height: 100%;
+      overflow: hidden;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    .presentation-container {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .slide {
+      width: 100%;
+      height: 100%;
+      display: none;
+      flex-direction: column;
+      padding: 3rem;
+      animation: slideIn 0.5s ease-out;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .slide-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: white;
+    }
+
+    h1 {
+      font-size: 3.5rem;
+      margin: 0 0 1rem 0;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    h2 {
+      font-size: 2rem;
+      margin: 0 0 2rem 0;
+      opacity: 0.9;
+    }
+
+    h3 {
+      font-size: 1.8rem;
+      margin: 0 0 1.5rem 0;
+    }
+
+    .navigation {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 3rem;
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+    }
+
+    .nav-button {
+      background: white;
+      color: #667eea;
+      border: none;
+      padding: 0.8rem 2rem;
+      border-radius: 25px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+
+    .nav-button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+      background: #f0f0f0;
+    }
+
+    .nav-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .slide-indicator {
+      color: white;
+      font-size: 1rem;
+      font-weight: 500;
+    }
+
+    .info-card {
+      background: white;
+      color: #333;
+      padding: 2rem;
+      border-radius: 20px;
+      margin: 1rem 0;
+      max-width: 800px;
+      width: 100%;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      text-align: left;
+    }
+
+    .info-card h3 {
+      color: #667eea;
+      margin-top: 0;
+    }
+
+    .info-card ul {
+      margin: 1rem 0;
+      padding-left: 1.5rem;
+    }
+
+    .info-card li {
+      margin: 0.8rem 0;
+      line-height: 1.6;
+    }
+
+    .clickable-box {
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(10px);
+      border: 2px solid white;
+      padding: 1.5rem 3rem;
+      border-radius: 15px;
+      margin: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: white;
+    }
+
+    .clickable-box:hover {
+      background: rgba(255,255,255,0.3);
+      transform: scale(1.05);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 2.5rem;
+      border-radius: 20px;
+      max-width: 700px;
+      max-height: 80%;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: #667eea;
+      color: white;
+      border: none;
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+
+    .modal-close:hover {
+      background: #764ba2;
+      transform: rotate(90deg);
+    }
+
+    .algorithm-demo {
+      background: white;
+      padding: 2rem;
+      border-radius: 15px;
+      margin: 1.5rem 0;
+      max-width: 900px;
+      width: 100%;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    .data-array {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin: 1.5rem 0;
+      flex-wrap: wrap;
+    }
+
+    .data-item {
+      width: 60px;
+      height: 60px;
+      background: #f0f0f0;
+      border: 2px solid #667eea;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #333;
+      transition: all 0.3s ease;
+    }
+
+    .data-item.checking {
+      background: #ffd700;
+      transform: scale(1.1);
+    }
+
+    .data-item.found {
+      background: #4caf50;
+      color: white;
+    }
+
+    .data-item.skipped {
+      opacity: 0.3;
+    }
+
+    .demo-controls {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      margin-top: 1.5rem;
+    }
+
+    .demo-button {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 0.8rem 1.5rem;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .demo-button:hover {
+      background: #764ba2;
+      transform: translateY(-2px);
+    }
+
+    .demo-status {
+      margin-top: 1rem;
+      font-size: 1.1rem;
+      color: #333;
+      font-weight: 500;
+      min-height: 30px;
+    }
+
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .comparison-table th {
+      background: #667eea;
+      color: white;
+      padding: 1rem;
+      text-align: left;
+      font-weight: 600;
+    }
+
+    .comparison-table td {
+      padding: 1rem;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .comparison-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .emoji {
+      font-size: 3rem;
+      margin: 1rem 0;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin: 2rem 0;
+      max-width: 900px;
+      width: 100%;
+    }
+
+    .feature-card {
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(10px);
+      padding: 1.5rem;
+      border-radius: 15px;
+      border: 2px solid rgba(255,255,255,0.3);
+      text-align: center;
+    }
+
+    .feature-card h4 {
+      margin: 0.5rem 0;
+      font-size: 1.2rem;
+    }
+
+    .feature-card p {
+      margin: 0.5rem 0;
+      font-size: 0.95rem;
+      opacity: 0.9;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="presentation-container"><!-- Slide 1: Judul -->
+   <div class="slide active" data-slide="1">
+    <div class="slide-content">
+     <div class="emoji">
+      🔍
+     </div>
+     <h1 id="main-title">Algoritme Pencarian</h1>
+     <h2 id="subtitle">(Linear, Biner, dan Lompat)</h2>
+     <div style="margin-top: 3rem;">
+      <div class="clickable-box" onclick="openModal('cpModal')">
+       📚 <span id="cp-title">Capaian Pembelajaran (CP)</span>
+      </div>
+      <div class="clickable-box" onclick="openModal('tpModal')">
+       🎯 <span id="tp-title">Tujuan Pembelajaran</span>
+      </div>
+      <div class="clickable-box" onclick="openModal('materiModal')">
+       📖 <span id="materi-title">Materi Pembelajaran</span>
+      </div>
+     </div>
+    </div>
+   </div><!-- Slide 2: Pengantar -->
+   <div class="slide" data-slide="2">
+    <div class="slide-content">
+     <h2>🌟 Apa itu Pencarian?</h2>
+     <div class="info-card">
+      <h3>Hidup Kita Penuh dengan Pencarian!</h3>
+      <ul>
+       <li>📚 Mencari buku di perpustakaan</li>
+       <li>👕 Mencari baju seragam di lemari</li>
+       <li>🎵 Mencari lagu di internet</li>
+       <li>📱 Mencari kontak di ponsel</li>
+      </ul>
+      <p style="margin-top: 1.5rem; font-weight: 600; color: #667eea;">Dalam dunia komputer, pencarian berarti menemukan data tertentu (target) dari sekumpulan data menggunakan langkah-langkah teratur yang disebut <strong>algoritme pencarian</strong>.</p>
+     </div>
+    </div>
+   </div><!-- Slide 3: Unsur Pencarian -->
+   <div class="slide" data-slide="3">
+    <div class="slide-content">
+     <h2>🧩 Unsur dalam Masalah Pencarian</h2>
+     <div class="feature-grid">
+      <div class="feature-card">
+       <div class="emoji" style="font-size: 2.5rem;">
+        📦
+       </div>
+       <h4>Kumpulan Data</h4>
+       <p>Tempat kita mencari (daftar nama, angka, atau file)</p>
+      </div>
+      <div class="feature-card">
+       <div class="emoji" style="font-size: 2.5rem;">
+        🎯
+       </div>
+       <h4>Kriteria Pencarian</h4>
+       <p>Ciri data yang kita cari (misalnya "nama = Andi")</p>
+      </div>
+      <div class="feature-card">
+       <div class="emoji" style="font-size: 2.5rem;">
+        ✅
+       </div>
+       <h4>Pengecekan Data</h4>
+       <p>Proses memeriksa apakah data memenuhi kriteria</p>
+      </div>
+     </div>
+    </div>
+   </div><!-- Slide 4: Aktivitas Tebak Angka -->
+   <div class="slide" data-slide="4">
+    <div class="slide-content">
+     <h2>🎮 Aktivitas: Tebak Angka</h2>
+     <div class="info-card">
+      <h3>Cara Bermain:</h3>
+      <ol>
+       <li>Temanmu menyimpan satu angka antara 1 sampai 100</li>
+       <li>Kamu menebak angka tersebut</li>
+       <li>Setiap tebakan, temanmu menjawab: 
+        <ul>
+         <li>✅ "Benar"</li>
+         <li>⬇️ "Angkaku lebih kecil"</li>
+         <li>⬆️ "Angkaku lebih besar"</li>
+        </ul></li>
+       <li>Tujuanmu: menemukan angka dengan tebakan sesedikit mungkin!</li>
+      </ol>
+      <p style="margin-top: 1.5rem; background: #fff3cd; padding: 1rem; border-radius: 10px; color: #856404;">💡 <strong>Insight:</strong> Permainan ini mempraktikkan bagaimana strategi pencarian yang efisien bekerja dalam kehidupan nyata!</p>
+     </div>
+    </div>
+   </div><!-- Slide 5: Linear Search -->
+   <div class="slide" data-slide="5">
+    <div class="slide-content">
+     <h2>1️⃣ Linear Search (Pencarian Linear)</h2>
+     <div class="algorithm-demo">
+      <h3 style="color: #667eea; margin-top: 0;">Cara Paling Sederhana</h3>
+      <p style="color: #666; margin-bottom: 1.5rem;">Memeriksa data satu per satu dari awal sampai akhir</p>
+      <div class="data-array" id="linearArray"></div>
+      <div class="demo-status" id="linearStatus">
+       Klik "Mulai Demo" untuk melihat cara kerja Linear Search
+      </div>
+      <div class="demo-controls"><button class="demo-button" id="linearStartBtn" onclick="startLinearSearch()">▶️ Mulai Demo</button> <button class="demo-button" onclick="resetLinearSearch()">🔄 Reset</button>
+      </div>
+      <div style="margin-top: 2rem; text-align: left;">
+       <h4 style="color: #667eea;">Ciri-ciri:</h4>
+       <ul style="color: #333;">
+        <li>✅ Sederhana dan mudah dipahami</li>
+        <li>✅ Bisa digunakan pada data yang tidak terurut</li>
+        <li>❌ Lambat untuk data yang banyak</li>
+        <li>📊 Kompleksitas: O(n)</li>
+       </ul>
+      </div>
+     </div>
+    </div>
+   </div><!-- Slide 6: Binary Search -->
+   <div class="slide" data-slide="6">
+    <div class="slide-content">
+     <h2>2️⃣ Binary Search (Pencarian Biner)</h2>
+     <div class="algorithm-demo">
+      <h3 style="color: #667eea; margin-top: 0;">Membagi Dua untuk Lebih Cepat</h3>
+      <p style="color: #666; margin-bottom: 1.5rem;">Data harus terurut! Membagi area pencarian menjadi dua setiap langkah</p>
+      <div class="data-array" id="binaryArray"></div>
+      <div class="demo-status" id="binaryStatus">
+       Klik "Mulai Demo" untuk melihat cara kerja Binary Search
+      </div>
+      <div class="demo-controls"><button class="demo-button" id="binaryStartBtn" onclick="startBinarySearch()">▶️ Mulai Demo</button> <button class="demo-button" onclick="resetBinarySearch()">🔄 Reset</button>
+      </div>
+      <div style="margin-top: 2rem; text-align: left;">
+       <h4 style="color: #667eea;">Ciri-ciri:</h4>
+       <ul style="color: #333;">
+        <li>⚡ Sangat cepat untuk data banyak</li>
+        <li>⚠️ Data HARUS terurut terlebih dahulu</li>
+        <li>🧠 Menggunakan strategi "divide and conquer"</li>
+        <li>📊 Kompleksitas: O(log n)</li>
+       </ul>
+      </div>
+     </div>
+    </div>
+   </div><!-- Slide 7: Jump Search -->
+   <div class="slide" data-slide="7">
+    <div class="slide-content">
+     <h2>3️⃣ Jump Search (Pencarian Lompat)</h2>
+     <div class="algorithm-demo">
+      <h3 style="color: #667eea; margin-top: 0;">Melompat untuk Efisiensi</h3>
+      <p style="color: #666; margin-bottom: 1.5rem;">Seperti mencari di kamus: lompat beberapa halaman, lalu mundur jika perlu</p>
+      <div class="data-array" id="jumpArray"></div>
+      <div class="demo-status" id="jumpStatus">
+       Klik "Mulai Demo" untuk melihat cara kerja Jump Search
+      </div>
+      <div class="demo-controls"><button class="demo-button" id="jumpStartBtn" onclick="startJumpSearch()">▶️ Mulai Demo</button> <button class="demo-button" onclick="resetJumpSearch()">🔄 Reset</button>
+      </div>
+      <div style="margin-top: 2rem; text-align: left;">
+       <h4 style="color: #667eea;">Ciri-ciri:</h4>
+       <ul style="color: #333;">
+        <li>🦘 Melompat beberapa langkah sekaligus</li>
+        <li>⚠️ Data harus terurut</li>
+        <li>⚖️ Lebih cepat dari Linear, lebih lambat dari Binary</li>
+        <li>📊 Kompleksitas: O(√n)</li>
+       </ul>
+      </div>
+     </div>
+    </div>
+   </div><!-- Slide 8: Perbandingan -->
+   <div class="slide" data-slide="8">
+    <div class="slide-content">
+     <h2>📊 Perbandingan Algoritme</h2>
+     <div class="info-card" style="max-width: 1000px;">
+      <table class="comparison-table">
+       <thead>
+        <tr>
+         <th>Aspek</th>
+         <th>Linear Search</th>
+         <th>Binary Search</th>
+         <th>Jump Search</th>
+        </tr>
+       </thead>
+       <tbody>
+        <tr>
+         <td><strong>Kecepatan</strong></td>
+         <td>🐌 Lambat (O(n))</td>
+         <td>🚀 Sangat Cepat (O(log n))</td>
+         <td>🏃 Sedang (O(√n))</td>
+        </tr>
+        <tr>
+         <td><strong>Syarat Data</strong></td>
+         <td>✅ Tidak perlu terurut</td>
+         <td>⚠️ Harus terurut</td>
+         <td>⚠️ Harus terurut</td>
+        </tr>
+        <tr>
+         <td><strong>Kesulitan</strong></td>
+         <td>😊 Sangat Mudah</td>
+         <td>🤔 Sedang</td>
+         <td>🤔 Sedang</td>
+        </tr>
+        <tr>
+         <td><strong>Kapan Digunakan</strong></td>
+         <td>Data kecil atau tidak terurut</td>
+         <td>Data besar dan terurut</td>
+         <td>Data besar, alternatif Binary</td>
+        </tr>
+       </tbody>
+      </table>
+     </div>
+    </div>
+   </div><!-- Slide 9: Kesimpulan -->
+   <div class="slide" data-slide="9">
+    <div class="slide-content">
+     <h2>🎓 Kesimpulan</h2>
+     <div class="info-card">
+      <h3 style="color: #667eea;">Poin-Poin Kunci:</h3>
+      <ul style="font-size: 1.1rem; line-height: 1.8;">
+       <li>🔍 <strong>Pencarian</strong> adalah proses menemukan data tertentu dari sekumpulan data</li>
+       <li>📝 Ada tiga algoritme utama: Linear, Binary, dan Jump Search</li>
+       <li>⚡ <strong>Binary Search</strong> paling cepat, tapi butuh data terurut</li>
+       <li>🎯 <strong>Linear Search</strong> paling sederhana, cocok untuk data kecil</li>
+       <li>🦘 <strong>Jump Search</strong> adalah kompromi antara kecepatan dan fleksibilitas</li>
+       <li>💡 Pilih algoritme sesuai dengan kondisi data dan kebutuhan</li>
+      </ul>
+      <div style="margin-top: 2rem; padding: 1.5rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 15px; color: white;">
+       <p style="margin: 0; font-size: 1.2rem; font-weight: 600;">"Algoritme yang tepat dapat menghemat waktu dan sumber daya secara signifikan!"</p>
+      </div>
+     </div>
+    </div>
+   </div><!-- Navigation -->
+   <div class="navigation"><button class="nav-button" id="prevBtn" onclick="previousSlide()">⬅️ Sebelumnya</button>
+    <div class="slide-indicator"><span id="currentSlide">1</span> / <span id="totalSlides">9</span>
+    </div><button class="nav-button" id="nextBtn" onclick="nextSlide()">Selanjutnya ➡️</button>
+   </div>
+  </div><!-- Modals -->
+  <div class="modal" id="cpModal">
+   <div class="modal-content"><button class="modal-close" onclick="closeModal('cpModal')">×</button>
+    <h2 style="color: #667eea; margin-top: 0;">📚 Capaian Pembelajaran (CP)</h2>
+    <h3 style="color: #333;">Elemen: Berpikir Komputasional</h3>
+    <p style="font-size: 1.1rem; line-height: 1.8; color: #555;">Menerapkan berpikir komputasional untuk memecahkan permasalahan sehari-hari yang kompleks</p>
+   </div>
+  </div>
+  <div class="modal" id="tpModal">
+   <div class="modal-content"><button class="modal-close" onclick="closeModal('tpModal')">×</button>
+    <h2 style="color: #667eea; margin-top: 0;">🎯 Tujuan Pembelajaran</h2>
+    <p style="color: #555; margin-bottom: 1.5rem;">Setelah pembelajaran ini, peserta didik diharapkan mampu:</p>
+    <ul style="line-height: 1.8; color: #333;">
+     <li>Menjelaskan pengertian algoritme pencarian dan penerapannya dalam kehidupan sehari-hari</li>
+     <li>Membedakan tiga jenis algoritme pencarian: Linear, Biner, dan Lompat</li>
+     <li>Mendemonstrasikan cara kerja setiap algoritme dengan contoh data sederhana</li>
+     <li>Menganalisis kelebihan dan kekurangan setiap algoritme pencarian</li>
+    </ul>
+   </div>
+  </div>
+  <div class="modal" id="materiModal">
+   <div class="modal-content" style="max-width: 900px; max-height: 90%;"><button class="modal-close" onclick="closeModal('materiModal')">×</button>
+    <h2 style="color: #667eea; margin-top: 0;">📖 Materi Pembelajaran</h2>
+    <div style="margin-bottom: 2rem;">
+     <h3 style="color: #333; border-bottom: 2px solid #667eea; padding-bottom: 0.5rem;">A. Pengantar: Apa itu Pencarian?</h3>
+     <p style="color: #555; line-height: 1.6;">Hidup kita penuh dengan kegiatan mencari:</p>
+     <ul style="color: #333; line-height: 1.6;">
+      <li>📚 mencari buku di perpustakaan</li>
+      <li>👕 mencari baju seragam di lemari</li>
+      <li>🎵 mencari lagu di internet</li>
+     </ul>
+     <p style="color: #555; line-height: 1.6;">Dalam semua kegiatan itu, kita sedang mencari sesuatu yang memenuhi kriteria tertentu di antara banyak pilihan. Dalam dunia komputer, "pencarian" artinya menemukan data tertentu (disebut target) dari sekumpulan data (disebut list atau array). Komputer menggunakan langkah-langkah teratur yang disebut algoritme pencarian (searching algorithm).</p>
+    </div>
+    <div style="margin-bottom: 2rem;">
+     <h3 style="color: #333; border-bottom: 2px solid #667eea; padding-bottom: 0.5rem;">B. Unsur dalam Masalah Pencarian</h3>
+     <ol style="color: #333; line-height: 1.6;">
+      <li><strong>Kumpulan data</strong> → tempat kita mencari (misalnya daftar nama, angka, atau file)</li>
+      <li><strong>Kriteria pencarian</strong> → ciri data yang kita cari (misalnya "nama = Andi")</li>
+      <li><strong>Pengecekan data</strong> → proses memeriksa apakah data memenuhi kriteria</li>
+     </ol>
+    </div>
+    <div style="margin-bottom: 2rem;">
+     <h3 style="color: #333; border-bottom: 2px solid #667eea; padding-bottom: 0.5rem;">C. Aktivitas Awal: Tebak Angka (Kegiatan BK-K10-01-U)</h3>
+     <p style="color: #555; line-height: 1.6;">Coba permainan berikut:</p>
+     <ul style="color: #333; line-height: 1.6;">
+      <li>Temanmu menyimpan satu angka antara 1 sampai 100</li>
+      <li>Kamu menebak angka tersebut</li>
+      <li>Setiap tebakan, temanmu menjawab: "Benar", "Angkaku lebih kecil", atau "Angkaku lebih besar"</li>
+      <li>Tujuanmu adalah menemukan angka tersebut dengan tebakan sesedikit mungkin</li>
+     </ul>
+     <p style="color: #555; line-height: 1.6; font-style: italic;">Melalui permainan ini, kalian mempraktikkan bagaimana strategi pencarian yang efisien bekerja dalam kehidupan nyata.</p>
+    </div>
+    <div style="margin-bottom: 2rem;">
+     <h3 style="color: #333; border-bottom: 2px solid #667eea; padding-bottom: 0.5rem;">D. Strategi atau Jenis-Jenis Algoritme Pencarian</h3>
+     <div style="margin-bottom: 1.5rem;">
+      <h4 style="color: #667eea;">1. Linear Search (Pencarian Linear)</h4>
+      <p style="color: #555; line-height: 1.6;"><strong>Pengertian:</strong> Linear Search adalah cara paling sederhana untuk mencari data. Komputer memeriksa data satu per satu dari awal sampai akhir, hingga menemukan data yang dicari atau semua data sudah diperiksa.</p>
+      <p style="color: #555; line-height: 1.6;"><strong>Contoh:</strong> Data: [8, 3, 6, 2, 5], Cari angka 5<br>
+        ➡ Periksa 8 ❌, 3 ❌, 6 ❌, 2 ❌, 5 ✅ → Ditemukan di posisi ke-5</p>
+      <p style="color: #555; line-height: 1.6;"><strong>Ciri-ciri:</strong> Sederhana, bisa untuk data tidak terurut, lambat untuk data banyak</p>
+     </div>
+     <div style="margin-bottom: 1.5rem;">
+      <h4 style="color: #667eea;">2. Binary Search (Pencarian Biner)</h4>
+      <p style="color: #555; line-height: 1.6;"><strong>Pengertian:</strong> Binary Search adalah cara pencarian yang lebih cepat daripada linear, tetapi data harus sudah terurut (dari kecil ke besar). Caranya dengan membagi dua daftar data setiap langkah untuk mempersempit area pencarian.</p>
+      <p style="color: #555; line-height: 1.6;"><strong>Contoh:</strong> Data terurut: [2, 4, 6, 8, 10, 12, 14], Cari angka 10<br>
+        1. Nilai tengah = 8 → 10 lebih besar → cari di sebelah kanan<br>
+        2. Subdata: [10, 12, 14], nilai tengah = 12 → 10 lebih kecil → cari di kiri<br>
+        3. Subdata: [10] → ditemukan ✅</p>
+      <p style="color: #555; line-height: 1.6;"><strong>Ciri-ciri:</strong> Sangat cepat, data harus terurut, menggunakan divide and conquer</p>
+     </div>
+     <div style="margin-bottom: 1.5rem;">
+      <h4 style="color: #667eea;">3. Jump Search (Pencarian Lompat)</h4>
+      <p style="color: #555; line-height: 1.6;"><strong>Pengertian:</strong> Jump Search adalah cara mencari lebih cepat dari linear, tetapi juga memerlukan data yang sudah terurut. Prinsipnya: melompat beberapa langkah sekaligus, lalu mundur sedikit jika diperlukan.</p>
+      <p style="color: #555; line-height: 1.6;">Ibaratnya seperti mencari nama di kamus: Kamu tidak membuka satu halaman satu halaman, tapi melompat beberapa halaman sekaligus. Jika melewati kata yang dicari, kamu mundur sedikit dan mencari pelan-pelan di area itu.</p>
+      <p style="color: #555; line-height: 1.6;"><strong>Contoh:</strong> Data terurut: [5, 10, 15, 20, 25, 30, 35, 40, 45, 50], Cari angka 35<br>
+        1. Mulai dari angka pertama (5) → masih kecil<br>
+        2. Lompat ke angka ke-4 (20) → masih kecil<br>
+        3. Lompat lagi ke angka ke-7 (35) → cocok ✅</p>
+      <p style="color: #555; line-height: 1.6;"><strong>Ciri-ciri:</strong> Lebih cepat dari linear, data harus terurut, seperti melangkah cepat di awal agar hemat waktu</p>
+     </div>
+    </div>
+    <div style="margin-top: 2rem; padding: 1.5rem; background: #e7f3ff; border-left: 4px solid #667eea; border-radius: 10px;">
+     <p style="margin: 0; color: #333; font-weight: 600;">💡 <strong>Catatan:</strong> Setiap algoritme memiliki demo interaktif di slide presentasi untuk membantu pemahaman visual cara kerjanya!</p>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      main_title: "Algoritme Pencarian",
+      subtitle: "(Linear, Biner, dan Lompat)",
+      cp_title: "Capaian Pembelajaran (CP)",
+      tp_title: "Tujuan Pembelajaran",
+      materi_title: "Materi Pembelajaran"
+    };
+
+    let currentSlideIndex = 1;
+    const totalSlides = 9;
+
+    // Linear Search Demo
+    const linearData = [8, 3, 6, 2, 5];
+    const linearTarget = 5;
+    let linearStep = 0;
+
+    // Binary Search Demo
+    const binaryData = [2, 4, 6, 8, 10, 12, 14];
+    const binaryTarget = 10;
+    let binaryStep = 0;
+
+    // Jump Search Demo
+    const jumpData = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
+    const jumpTarget = 35;
+    let jumpStep = 0;
+
+    function initializeArrays() {
+      // Linear Array
+      const linearArray = document.getElementById('linearArray');
+      linearArray.innerHTML = '';
+      linearData.forEach((num, index) => {
+        const item = document.createElement('div');
+        item.className = 'data-item';
+        item.textContent = num;
+        item.id = `linear-${index}`;
+        linearArray.appendChild(item);
+      });
+
+      // Binary Array
+      const binaryArray = document.getElementById('binaryArray');
+      binaryArray.innerHTML = '';
+      binaryData.forEach((num, index) => {
+        const item = document.createElement('div');
+        item.className = 'data-item';
+        item.textContent = num;
+        item.id = `binary-${index}`;
+        binaryArray.appendChild(item);
+      });
+
+      // Jump Array
+      const jumpArray = document.getElementById('jumpArray');
+      jumpArray.innerHTML = '';
+      jumpData.forEach((num, index) => {
+        const item = document.createElement('div');
+        item.className = 'data-item';
+        item.textContent = num;
+        item.id = `jump-${index}`;
+        jumpArray.appendChild(item);
+      });
+    }
+
+    let isLinearRunning = false;
+    let isBinaryRunning = false;
+    let isJumpRunning = false;
+
+    async function startLinearSearch() {
+      if (isLinearRunning) return;
+      isLinearRunning = true;
+      
+      resetLinearSearch();
+      const status = document.getElementById('linearStatus');
+      const startBtn = document.getElementById('linearStartBtn');
+      startBtn.disabled = true;
+      startBtn.textContent = '⏳ Sedang Berjalan...';
+      
+      status.textContent = `🎯 Target: ${linearTarget} | Memulai Linear Search...`;
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      for (let i = 0; i < linearData.length; i++) {
+        const item = document.getElementById(`linear-${i}`);
+        item.classList.add('checking');
+        status.textContent = `🔍 Langkah ${i + 1}: Memeriksa posisi ${i + 1} → nilai ${linearData[i]}`;
+        
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        
+        if (linearData[i] === linearTarget) {
+          item.classList.remove('checking');
+          item.classList.add('found');
+          status.textContent = `🎉 DITEMUKAN! Angka ${linearTarget} ada di posisi ${i + 1} setelah ${i + 1} langkah`;
+          startBtn.disabled = false;
+          startBtn.textContent = '▶️ Mulai Demo';
+          isLinearRunning = false;
+          return;
+        }
+        
+        item.classList.remove('checking');
+        item.style.opacity = '0.5';
+        status.textContent = `❌ ${linearData[i]} ≠ ${linearTarget}, lanjut ke posisi berikutnya...`;
+        await new Promise(resolve => setTimeout(resolve, 800));
+      }
+      
+      status.textContent = `❌ Tidak ditemukan setelah memeriksa semua ${linearData.length} elemen`;
+      startBtn.disabled = false;
+      startBtn.textContent = '▶️ Mulai Demo';
+      isLinearRunning = false;
+    }
+
+    function resetLinearSearch() {
+      linearData.forEach((_, index) => {
+        const item = document.getElementById(`linear-${index}`);
+        item.className = 'data-item';
+        item.style.opacity = '1';
+      });
+      document.getElementById('linearStatus').textContent = `🎯 Target: ${linearTarget} | Klik "Mulai Demo" untuk melihat Linear Search bekerja`;
+    }
+
+    async function startBinarySearch() {
+      if (isBinaryRunning) return;
+      isBinaryRunning = true;
+      
+      resetBinarySearch();
+      const status = document.getElementById('binaryStatus');
+      const startBtn = document.getElementById('binaryStartBtn');
+      startBtn.disabled = true;
+      startBtn.textContent = '⏳ Sedang Berjalan...';
+      
+      let left = 0;
+      let right = binaryData.length - 1;
+      let step = 1;
+      
+      status.textContent = `🎯 Target: ${binaryTarget} | Data sudah terurut, memulai Binary Search...`;
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      while (left <= right) {
+        // Clear previous states
+        binaryData.forEach((_, index) => {
+          const item = document.getElementById(`binary-${index}`);
+          item.classList.remove('checking', 'skipped');
+        });
+        
+        const mid = Math.floor((left + right) / 2);
+        const item = document.getElementById(`binary-${mid}`);
+        
+        // Mark current search area
+        for (let i = 0; i < left; i++) {
+          document.getElementById(`binary-${i}`).classList.add('skipped');
+        }
+        for (let i = right + 1; i < binaryData.length; i++) {
+          document.getElementById(`binary-${i}`).classList.add('skipped');
+        }
+        
+        item.classList.add('checking');
+        status.textContent = `🔍 Langkah ${step}: Area pencarian [${left+1}-${right+1}], periksa tengah posisi ${mid + 1} → nilai ${binaryData[mid]}`;
+        
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        
+        if (binaryData[mid] === binaryTarget) {
+          item.classList.remove('checking');
+          item.classList.add('found');
+          status.textContent = `🎉 DITEMUKAN! Angka ${binaryTarget} ada di posisi ${mid + 1} setelah ${step} langkah`;
+          startBtn.disabled = false;
+          startBtn.textContent = '▶️ Mulai Demo';
+          isBinaryRunning = false;
+          return;
+        }
+        
+        item.classList.remove('checking');
+        
+        if (binaryData[mid] < binaryTarget) {
+          status.textContent = `📊 ${binaryData[mid]} < ${binaryTarget}, buang setengah kiri, cari di kanan...`;
+          left = mid + 1;
+        } else {
+          status.textContent = `📊 ${binaryData[mid]} > ${binaryTarget}, buang setengah kanan, cari di kiri...`;
+          right = mid - 1;
+        }
+        
+        step++;
+        await new Promise(resolve => setTimeout(resolve, 1500));
+      }
+      
+      status.textContent = `❌ Tidak ditemukan setelah ${step-1} langkah`;
+      startBtn.disabled = false;
+      startBtn.textContent = '▶️ Mulai Demo';
+      isBinaryRunning = false;
+    }
+
+    function resetBinarySearch() {
+      binaryData.forEach((_, index) => {
+        const item = document.getElementById(`binary-${index}`);
+        item.className = 'data-item';
+      });
+      document.getElementById('binaryStatus').textContent = `🎯 Target: ${binaryTarget} | Data terurut, klik "Mulai Demo" untuk melihat Binary Search`;
+    }
+
+    async function startJumpSearch() {
+      if (isJumpRunning) return;
+      isJumpRunning = true;
+      
+      resetJumpSearch();
+      const status = document.getElementById('jumpStatus');
+      const startBtn = document.getElementById('jumpStartBtn');
+      startBtn.disabled = true;
+      startBtn.textContent = '⏳ Sedang Berjalan...';
+      
+      const jumpSize = 3;
+      let pos = 0;
+      let step = 1;
+      
+      status.textContent = `🎯 Target: ${jumpTarget} | Ukuran lompatan: ${jumpSize}, memulai Jump Search...`;
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      while (pos < jumpData.length) {
+        const item = document.getElementById(`jump-${pos}`);
+        item.classList.add('checking');
+        status.textContent = `🦘 Langkah ${step}: Melompat ke posisi ${pos + 1} → nilai ${jumpData[pos]}`;
+        
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        
+        if (jumpData[pos] === jumpTarget) {
+          item.classList.remove('checking');
+          item.classList.add('found');
+          status.textContent = `🎉 DITEMUKAN! Angka ${jumpTarget} ada di posisi ${pos + 1} setelah ${step} langkah`;
+          startBtn.disabled = false;
+          startBtn.textContent = '▶️ Mulai Demo';
+          isJumpRunning = false;
+          return;
+        }
+        
+        if (jumpData[pos] > jumpTarget) {
+          item.classList.remove('checking');
+          item.style.opacity = '0.5';
+          status.textContent = `📊 ${jumpData[pos]} > ${jumpTarget}, melewati target! Mundur untuk pencarian linear...`;
+          await new Promise(resolve => setTimeout(resolve, 1500));
+          
+          const startLinear = Math.max(0, pos - jumpSize);
+          const endLinear = pos - 1;
+          
+          for (let i = startLinear; i <= endLinear; i++) {
+            const backItem = document.getElementById(`jump-${i}`);
+            backItem.classList.add('checking');
+            step++;
+            status.textContent = `🔍 Langkah ${step}: Pencarian linear di posisi ${i + 1} → nilai ${jumpData[i]}`;
+            
+            await new Promise(resolve => setTimeout(resolve, 1200));
+            
+            if (jumpData[i] === jumpTarget) {
+              backItem.classList.remove('checking');
+              backItem.classList.add('found');
+              status.textContent = `🎉 DITEMUKAN! Angka ${jumpTarget} ada di posisi ${i + 1} setelah ${step} langkah`;
+              startBtn.disabled = false;
+              startBtn.textContent = '▶️ Mulai Demo';
+              isJumpRunning = false;
+              return;
+            }
+            
+            backItem.classList.remove('checking');
+            backItem.style.opacity = '0.5';
+          }
+          
+          status.textContent = `❌ Tidak ditemukan di area linear setelah ${step} langkah`;
+          startBtn.disabled = false;
+          startBtn.textContent = '▶️ Mulai Demo';
+          isJumpRunning = false;
+          return;
+        }
+        
+        item.classList.remove('checking');
+        item.style.opacity = '0.5';
+        pos += jumpSize;
+        step++;
+        
+        if (pos < jumpData.length) {
+          status.textContent = `➡️ ${jumpData[pos - jumpSize]} < ${jumpTarget}, lompat lagi...`;
+          await new Promise(resolve => setTimeout(resolve, 800));
+        }
+      }
+      
+      status.textContent = `❌ Tidak ditemukan setelah ${step-1} langkah`;
+      startBtn.disabled = false;
+      startBtn.textContent = '▶️ Mulai Demo';
+      isJumpRunning = false;
+    }
+
+    function resetJumpSearch() {
+      jumpData.forEach((_, index) => {
+        const item = document.getElementById(`jump-${index}`);
+        item.className = 'data-item';
+        item.style.opacity = '1';
+      });
+      document.getElementById('jumpStatus').textContent = `🎯 Target: ${jumpTarget} | Klik "Mulai Demo" untuk melihat Jump Search bekerja`;
+    }
+
+    function showSlide(index) {
+      const slides = document.querySelectorAll('.slide');
+      slides.forEach(slide => slide.classList.remove('active'));
+      slides[index - 1].classList.add('active');
+      
+      document.getElementById('currentSlide').textContent = index;
+      document.getElementById('prevBtn').disabled = index === 1;
+      document.getElementById('nextBtn').disabled = index === totalSlides;
+      
+      currentSlideIndex = index;
+    }
+
+    function nextSlide() {
+      if (currentSlideIndex < totalSlides) {
+        showSlide(currentSlideIndex + 1);
+      }
+    }
+
+    function previousSlide() {
+      if (currentSlideIndex > 1) {
+        showSlide(currentSlideIndex - 1);
+      }
+    }
+
+    function openModal(modalId) {
+      document.getElementById(modalId).classList.add('active');
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove('active');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') nextSlide();
+      if (e.key === 'ArrowLeft') previousSlide();
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal').forEach(modal => {
+          modal.classList.remove('active');
+        });
+      }
+    });
+
+    async function onConfigChange(config) {
+      const mainTitle = config.main_title || defaultConfig.main_title;
+      const subtitle = config.subtitle || defaultConfig.subtitle;
+      const cpTitle = config.cp_title || defaultConfig.cp_title;
+      const tpTitle = config.tp_title || defaultConfig.tp_title;
+      const materiTitle = config.materi_title || defaultConfig.materi_title;
+
+      document.getElementById('main-title').textContent = mainTitle;
+      document.getElementById('subtitle').textContent = subtitle;
+      document.getElementById('cp-title').textContent = cpTitle;
+      document.getElementById('tp-title').textContent = tpTitle;
+      document.getElementById('materi-title').textContent = materiTitle;
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig: defaultConfig,
+        onConfigChange: onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["main_title", config.main_title || defaultConfig.main_title],
+          ["subtitle", config.subtitle || defaultConfig.subtitle],
+          ["cp_title", config.cp_title || defaultConfig.cp_title],
+          ["tp_title", config.tp_title || defaultConfig.tp_title],
+          ["materi_title", config.materi_title || defaultConfig.materi_title]
+        ])
+      });
+    }
+
+    document.getElementById('totalSlides').textContent = totalSlides;
+    initializeArrays();
+    showSlide(1);
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99bcc2a3115cfd0b',t:'MTc2MjY4NTU0My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
